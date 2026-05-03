@@ -1,0 +1,351 @@
+import { Button, HorizontalBox, LineEdit, ScrollView, VerticalBox } from "std-widgets.slint";
+
+export struct AppListItem {
+    id: string,
+    name: string,
+    app_type: string,
+    modified: bool,
+}
+
+export component MainWindow inherits Window {
+    title: "Gaben's Sharpie";
+    icon: @image-url("../assets/icon.png");
+    preferred-width: 1100px;
+    preferred-height: 720px;
+    min-width: 780px;
+    min-height: 520px;
+
+    in-out property <string> search_text;
+    in-out property <string> selected_app_id;
+    in-out property <string> selected_name;
+    in-out property <string> selected_sortas;
+    in-out property <string> selected_developer;
+    in-out property <string> selected_publisher;
+    in-out property <string> selected_original_release;
+    in-out property <string> selected_steam_release;
+
+    in property <[AppListItem]> app_items;
+    in property <[string]> log_lines;
+    in property <int> selected_row;
+    in-out property <string> ui_language;
+    in-out property <string> label_language;
+    in-out property <string> label_logs;
+    in-out property <string> search_placeholder;
+    in-out property <string> label_id;
+    in-out property <string> label_name;
+    in-out property <string> label_sort_as;
+    in-out property <string> label_developer;
+    in-out property <string> label_publisher;
+    in-out property <string> label_original_date;
+    in-out property <string> label_steam_date;
+    in-out property <string> button_save;
+    in-out property <string> button_reload;
+    in-out property <string> button_save_local;
+    in-out property <string> button_load_local;
+    in-out property <string> button_undo;
+    in-out property <string> button_lang_zh;
+    in-out property <string> button_lang_en;
+    in-out property <string> filter_all_text: "All";
+    in-out property <string> filter_program_text: "Program";
+    in-out property <string> filter_dlc_text: "DLC";
+    in-out property <length> left_panel_width: 420px;
+    in-out property <length> box_height: 32px;
+    in-out property <length> right_control_height: 32px;
+    in-out property <int> selected_category: 0;
+
+    callback search_changed(string);
+    callback row_selected(int);
+    callback save_to_vdf();
+    callback reload_data();
+    callback save_local_data();
+    callback load_local_data();
+    callback undo_changes();
+    callback live_form_changed();
+    callback language_changed(string);
+    callback category_changed(int);
+
+    public function scroll_logs_to_bottom() {
+        log_scroll.viewport-y = min(0px, log_scroll.height - log_content.preferred-height);
+    }
+
+    changed log_lines => {
+        root.scroll_logs_to_bottom();
+    }
+
+    HorizontalBox {
+        spacing: 12px;
+        padding: 12px;
+
+        VerticalBox {
+            width: root.left_panel_width;
+            spacing: 8px;
+
+            LineEdit {
+                height: root.box_height;
+                placeholder-text: root.search_placeholder;
+                text <=> root.search_text;
+                edited => {
+                    root.search_changed(self.text);
+                }
+            }
+
+            HorizontalBox {
+                spacing: 6px;
+                height: root.box_height;
+                vertical-stretch: 0;
+
+                Button {
+                    text: root.filter_all_text;
+                    height: root.box_height;
+                    horizontal-stretch: 1;
+                    enabled: root.selected_category != 0;
+                    clicked => { root.category_changed(0); }
+                }
+                Button {
+                    text: root.filter_program_text;
+                    height: root.box_height;
+                    horizontal-stretch: 1;
+                    enabled: root.selected_category != 1;
+                    clicked => { root.category_changed(1); }
+                }
+                Button {
+                    text: root.filter_dlc_text;
+                    height: root.box_height;
+                    horizontal-stretch: 1;
+                    enabled: root.selected_category != 2;
+                    clicked => { root.category_changed(2); }
+                }
+            }
+
+            Rectangle {
+                height: 6px;
+                vertical-stretch: 0;
+            }
+
+            ScrollView {
+                VerticalBox {
+                    spacing: 2px;
+                    for item[index] in root.app_items: Rectangle {
+                        height: 28px;
+                        clip: true;
+                        background: index == root.selected_row ? #2f7dde : (row_touch.has-hover ? #2a3f5b : #23272c);
+                        border-width: 1px;
+                        border-color: #2a2e33;
+
+                        HorizontalBox {
+                            x: 8px;
+                            width: parent.width - 16px;
+                            height: parent.height;
+                            spacing: 4px;
+
+                            Text {
+                                text: item.id;
+                                width: 64px;
+                                color: #8f98a0;
+                                horizontal-alignment: right;
+                                vertical-alignment: center;
+                            }
+
+                            Text {
+                                text: "|";
+                                width: 10px;
+                                color: #8f98a0;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                            }
+
+                            Text {
+                                text: item.name;
+                                horizontal-stretch: 1;
+                                color: #b8b6b4;
+                                vertical-alignment: center;
+                            }
+                        }
+
+                        row_touch := TouchArea {
+                            clicked => {
+                                root.row_selected(index);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        Rectangle {
+            width: 6px;
+            background: #2a2e33;
+            TouchArea {
+                moved => {
+                    let delta = self.mouse-x - 3px;
+                    let next = root.left_panel_width + delta;
+                    if (next < 240px) {
+                        root.left_panel_width = 240px;
+                    } else if (next > 850px) {
+                        root.left_panel_width = 850px;
+                    } else {
+                        root.left_panel_width = next;
+                    }
+                }
+            }
+        }
+
+        VerticalBox {
+            spacing: 8px;
+
+            HorizontalBox {
+                spacing: 8px;
+                height: root.right_control_height;
+                vertical-stretch: 0;
+                Text { text: root.label_language; width: 120px; }
+                Button {
+                    text: root.button_lang_zh;
+                    height: root.right_control_height;
+                    clicked => { root.language_changed("zh"); }
+                }
+                Button {
+                    text: root.button_lang_en;
+                    height: root.right_control_height;
+                    clicked => { root.language_changed("en"); }
+                }
+            }
+
+            HorizontalBox { spacing: 8px;
+                height: root.right_control_height;
+                vertical-stretch: 0;
+                Text { text: root.label_id; width: 120px; }
+                LineEdit { height: root.right_control_height; text <=> root.selected_app_id; enabled: false; }
+            }
+            HorizontalBox { spacing: 8px;
+                height: root.right_control_height;
+                vertical-stretch: 0;
+                Text { text: root.label_name; width: 120px; }
+                LineEdit {
+                    height: root.right_control_height;
+                    text <=> root.selected_name;
+                    edited => { root.live_form_changed(); }
+                }
+            }
+            HorizontalBox { spacing: 8px;
+                height: root.right_control_height;
+                vertical-stretch: 0;
+                Text { text: root.label_sort_as; width: 120px; }
+                LineEdit {
+                    height: root.right_control_height;
+                    text <=> root.selected_sortas;
+                    edited => { root.live_form_changed(); }
+                }
+            }
+            HorizontalBox { spacing: 8px;
+                height: root.right_control_height;
+                vertical-stretch: 0;
+                Text { text: root.label_developer; width: 120px; }
+                LineEdit {
+                    height: root.right_control_height;
+                    text <=> root.selected_developer;
+                    edited => { root.live_form_changed(); }
+                }
+            }
+            HorizontalBox { spacing: 8px;
+                height: root.right_control_height;
+                vertical-stretch: 0;
+                Text { text: root.label_publisher; width: 120px; }
+                LineEdit {
+                    height: root.right_control_height;
+                    text <=> root.selected_publisher;
+                    edited => { root.live_form_changed(); }
+                }
+            }
+            HorizontalBox { spacing: 8px;
+                height: root.right_control_height;
+                vertical-stretch: 0;
+                Text { text: root.label_original_date; width: 120px; }
+                LineEdit {
+                    height: root.right_control_height;
+                    text <=> root.selected_original_release;
+                    placeholder-text: "YYYY-MM-DD";
+                    edited => { root.live_form_changed(); }
+                }
+            }
+            HorizontalBox { spacing: 8px;
+                height: root.right_control_height;
+                vertical-stretch: 0;
+                Text { text: root.label_steam_date; width: 120px; }
+                LineEdit {
+                    height: root.right_control_height;
+                    text <=> root.selected_steam_release;
+                    placeholder-text: "YYYY-MM-DD";
+                    edited => { root.live_form_changed(); }
+                }
+            }
+
+            HorizontalBox {
+                spacing: 8px;
+                height: root.right_control_height;
+                vertical-stretch: 0;
+                Button {
+                    text: root.button_save;
+                    height: root.right_control_height;
+                    clicked => { root.save_to_vdf(); }
+                }
+                Button {
+                    text: root.button_undo;
+                    height: root.right_control_height;
+                    clicked => { root.undo_changes(); }
+                }
+                Button {
+                    text: root.button_save_local;
+                    height: root.right_control_height;
+                    clicked => { root.save_local_data(); }
+                }
+                Button {
+                    text: root.button_load_local;
+                    height: root.right_control_height;
+                    clicked => { root.load_local_data(); }
+                }
+                Button {
+                    text: root.button_reload;
+                    height: root.right_control_height;
+                    clicked => { root.reload_data(); }
+                }
+            }
+
+            VerticalBox {
+                spacing: 6px;
+                vertical-stretch: 1;
+
+                Text {
+                    text: root.label_logs;
+                    vertical-stretch: 0;
+                    height: 20px;
+                }
+
+                Rectangle {
+                    vertical-stretch: 1;
+                    min-height: 140px;
+                    border-width: 1px;
+                    border-color: #d9d9d9;
+                    clip: true;
+                    log_scroll := ScrollView {
+                        log_content := VerticalBox {
+                            padding: 6px;
+                            spacing: 2px;
+                            vertical-stretch: 0;
+                            for line in root.log_lines: Rectangle {
+                                vertical-stretch: 0;
+                                height: max(20px, log_line.preferred-height + 2px);
+
+                                log_line := Text {
+                                    text: line;
+                                    width: parent.width;
+                                    wrap: word-wrap;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
