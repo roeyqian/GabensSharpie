@@ -125,6 +125,11 @@ impl AppState {
         }
 
         appinfo.set_string_path(appid, &["appinfo", "common", "name"], form.name.clone())?;
+        appinfo.set_string_path(
+            appid,
+            &["appinfo", "common", "name_localized", "schinese"],
+            form.name.clone(),
+        )?;
         appinfo.set_string_path(appid, &["appinfo", "common", "sortas"], form.sortas.clone())?;
         appinfo.set_string_path(
             appid,
