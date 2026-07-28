@@ -1,4 +1,4 @@
-# Gaben's Sharpie
+# Gabe Sharpie
 
 [**中文**](#中文) **|** [**English**](#english)
 
@@ -8,7 +8,7 @@
 
 ### 项目简介
 
-`Gaben's Sharpie` 是一个基于 Rust + Slint 的 Windows 桌面工具，用于查看和编辑 Steam 的 `appcache/appinfo.vdf` 中常见的应用元数据（例如名称、开发商、发行商、发布日期等）。
+`Gabe Sharpie` 是一个基于 Rust + Slint 的 Windows 桌面工具，用于查看和编辑 Steam 的 `appcache/appinfo.vdf` 中常见的应用元数据（例如名称、开发商、发行商、发布日期等）。
 
 ### 主要功能
 
@@ -65,7 +65,7 @@ cargo run --release
 
 ### Overview
 
-`Gaben's Sharpie` is a Windows desktop tool built with Rust + Slint for viewing and editing common metadata in Steam `appcache/appinfo.vdf` (for example: name, developer, publisher, and release dates).
+`Gabe Sharpie` is a Windows desktop tool built with Rust + Slint for viewing and editing common metadata in Steam `appcache/appinfo.vdf` (for example: name, developer, publisher, and release dates).
 
 ### Features
 

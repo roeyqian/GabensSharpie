@@ -1,4 +1,4 @@
-# Gaben's Sharpie Usage Guide
+# Gabe Sharpie Usage Guide
 
 [**中文**](#中文) **|** [**English**](#english)
 
@@ -8,7 +8,7 @@
 
 ### 使用说明
 
-本文档聚焦于 `Gaben's Sharpie` 的日常使用流程与安全操作顺序，帮助你在编辑 Steam 元数据时降低错配风险。
+本文档聚焦于 `Gabe Sharpie` 的日常使用流程与安全操作顺序，帮助你在编辑 Steam 元数据时降低错配风险。
 
 ### 关键警告（务必先看）
 
@@ -62,7 +62,7 @@
 
 ### Usage Guide
 
-This document focuses on practical and safe usage of `Gaben's Sharpie`, especially the correct operation order when applying local snapshots.
+This document focuses on practical and safe usage of `Gabe Sharpie`, especially the correct operation order when applying local snapshots.
 
 ### Critical Warning (Read First)
 
